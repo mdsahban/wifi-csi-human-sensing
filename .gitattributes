@@ -1,0 +1,24 @@
+# Auto detect text files and normalize line endings to LF
+* text=auto
+
+# Windows batch files must use CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts must use LF
+*.sh text eol=lf
+
+# Python, C/C++, JSON, Markdown use LF
+*.py text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+
+# Treat binary files
+*.bin binary
+*.pkl binary
+*.png binary
+*.pptx binary

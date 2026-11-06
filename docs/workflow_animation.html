@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi CSI Human Sensing Workflow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 27, 34, 0.6);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Custom Scrollbar for Theme Matching */
+        ::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(22, 27, 34, 0.6); /* Matches card-bg */
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5); /* Matches primary blue */
+            border-radius: 8px;
+            border: 2px solid var(--bg-color); /* Gives a padded look */
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.9);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1), transparent 25%);
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 1rem 1rem 1rem;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Container for the entire workflow */
+        .workflow-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            padding: 0 20px 20px 20px;
+            margin: 3rem auto;
+            position: relative;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 20px;
+        }
+
+        /* Glassmorphism Cards */
+        .node {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            width: 250px;
+            flex-shrink: 0;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 2;
+        }
+
+        .node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .node-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .node-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .node-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Data Flow Lines & Particles */
+        .flow-path {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            z-index: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Connecting lines for desktop */
+        .connector {
+            flex-grow: 1;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            position: relative;
+            min-width: 120px;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        /* Animated Particles */
+        .particle {
+            position: absolute;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+            animation: travel 3s infinite linear;
+        }
+
+        .particle.wifi {
+            background-color: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8, 0 0 20px #38bdf8;
+            animation: travel-wifi 2s infinite linear;
+        }
+
+        .particle.usb {
+            background-color: #a78bfa;
+            box-shadow: 0 0 10px #a78bfa, 0 0 20px #a78bfa;
+            animation: travel 2s infinite linear;
+            animation-delay: 1s;
+        }
+
+        .particle.data {
+            background-color: var(--success);
+            box-shadow: 0 0 10px var(--success), 0 0 20px var(--success);
+            animation: travel 1.5s infinite linear;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes travel {
+            0% { left: 0; opacity: 0; transform: scale(0.5); }
+            10% { opacity: 1; transform: scale(1); }
+            90% { opacity: 1; transform: scale(1); }
+            100% { left: 100%; opacity: 0; transform: scale(0.5); }
+        }
+
+        @keyframes travel-wifi {
+            0% { left: 0; opacity: 0; transform: scale(0.5) translateY(0); }
+            10% { opacity: 1; transform: scale(1) translateY(-10px); }
+            50% { transform: scale(1.2) translateY(10px); }
+            90% { opacity: 1; transform: scale(1) translateY(-5px); }
+            100% { left: 100%; opacity: 0; transform: scale(0.5) translateY(0); }
+        }
+
+        /* Dashboard Internal Animation */
+        .dashboard-screen {
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .graph-line {
+            height: 40px;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 2px 2px 0 0;
+            animation: fluctuate 1.5s infinite alternate ease-in-out;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0.1s; height: 30%; }
+        .bar:nth-child(2) { animation-delay: 0.2s; height: 50%; }
+        .bar:nth-child(3) { animation-delay: 0.3s; height: 80%; background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .bar:nth-child(4) { animation-delay: 0.4s; height: 90%; background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .bar:nth-child(5) { animation-delay: 0.5s; height: 40%; }
+        .bar:nth-child(6) { animation-delay: 0.6s; height: 20%; }
+
+        @keyframes fluctuate {
+            0% { transform: scaleY(0.8); }
+            100% { transform: scaleY(1.3); }
+        }
+
+        .status-badge {
+            margin-top: 10px;
+            padding: 5px;
+            border-radius: 4px;
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+            100% { opacity: 1; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+        }
+
+        /* Human Interaction Animation */
+        .human-interaction {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: appear-human 4s infinite;
+        }
+
+        .human-icon {
+            font-size: 2rem;
+            animation: walk 4s infinite;
+        }
+
+        .bounce-waves {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 2px dashed rgba(239, 68, 68, 0.5);
+            border-radius: 50%;
+            top: 10px;
+            animation: ripple 4s infinite;
+        }
+
+        @keyframes appear-human {
+            0%, 20% { opacity: 0; }
+            30%, 70% { opacity: 1; }
+            80%, 100% { opacity: 0; }
+        }
+
+        @keyframes walk {
+            0% { transform: translateX(-30px) rotate(-10deg); }
+            50% { transform: translateX(30px) rotate(10deg); }
+            100% { transform: translateX(-30px) rotate(-10deg); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.5); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(0.5); opacity: 0; }
+        }
+        /* Removed responsive media query to ensure single row scrolling */
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>End-to-End Workflow</h1>
+        <p class="subtitle">How WiFi waves turn into human presence detection in real-time.</p>
+    </header>
+
+    <div class="workflow-container">
+
+        <!-- Step 1: WiFi Router / Access Point -->
+        <div class="node">
+            <div class="node-icon">📡</div>
+            <div class="node-title">WiFi Router</div>
+            <div class="node-desc">A standard WiFi Router (or any Access Point) continuously broadcasts 2.4 GHz WiFi packets into the environment.</div>
+        </div>
+
+        <!-- Connection 1: Wireless Space -->
+        <div class="connector">
+            <div class="human-interaction">
+                <div class="human-icon">🚶</div>
+                <div class="bounce-waves"></div>
+            </div>
+            <div class="particle wifi"></div>
+        </div>
+
+        <!-- Step 2: ESP32 -->
+        <div class="node">
+            <div class="node-icon">💾</div>
+            <div class="node-title">ESP32 Hardware</div>
+            <div class="node-desc">Receives the WiFi packets. Extracts the low-level Channel State Information (CSI) matrix from the wireless hardware.</div>
+        </div>
+
+        <!-- Connection 2: USB Cable -->
+        <div class="connector">
+            <div class="particle usb"></div>
+        </div>
+
+        <!-- Step 3: Python Backend -->
+        <div class="node">
+            <div class="node-icon">🐍</div>
+            <div class="node-title">Python Backend</div>
+            <div class="node-desc">Reads raw data via COM port. Parses complex numbers, calculates amplitude, and computes statistical variance.</div>
+        </div>
+
+        <!-- Connection 3: Internal Memory -->
+        <div class="connector">
+            <div class="particle data"></div>
+        </div>
+
+        <!-- Step 4: Streamlit Dashboard -->
+        <div class="node">
+            <div class="node-icon">📊</div>
+            <div class="node-title">Live Dashboard</div>
+            <div class="node-desc">Visualizes the data. If the signal variance crosses the threshold, presence is detected!</div>
+            
+            <!-- Dashboard Internal UI Animation -->
+            <div class="dashboard-screen">
+                <div class="graph-line">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="status-badge">🔴 HUMAN DETECTED</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

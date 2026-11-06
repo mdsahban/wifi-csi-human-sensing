@@ -1,0 +1,71 @@
+# ==============================================================================
+# WiFi CSI Project - .gitignore
+# ==============================================================================
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Sensitive configuration - NEVER commit WiFi credentials to GitHub
+wifi_config.json
+!wifi_config.json.example
+
+# ESP-IDF build artifacts
+build/
+**/build/
+sdkconfig
+sdkconfig.old
+**/sdkconfig
+**/sdkconfig.old
+dependencies.lock
+**/dependencies.lock
+managed_components/
+**/managed_components/
+
+# Intermediate binary files (keep pre-packaged firmware in firmware/)
+*.o
+*.a
+*.d
+*.obj
+*.tmp
+nvs_wifi_creds.bin
+nvs_wifi_creds.csv
+
+# Keep precompiled firmware binaries
+!firmware/**/*.bin
+
+# Keep trained machine learning model
+!backend/csi_model.pkl
+
+# Logs & temporary runtime files
+*.log
+logs/
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE & Editor folders
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
