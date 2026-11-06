@@ -7,3 +7,4 @@ if command -v python3 >/dev/null 2>&1; then
 else
     python firmware/flash_firmware.py "$@"
 fi
+

@@ -19,3 +19,4 @@ if command -v python3 >/dev/null 2>&1; then
 else
     python -m streamlit run dashboard/app.py --server.port 8501 --server.headless false
 fi
+
